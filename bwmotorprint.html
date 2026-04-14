@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BW MOTOR PRO</title>
+    
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" id="manifest-placeholder">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        .receipt-bg { background-image: radial-gradient(circle at 2px 2px, #e2e8f0 1px, transparent 0); background-size: 24px 24px; }
+        .notch { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 95% 97%, 90% 100%, 85% 97%, 80% 100%, 75% 97%, 70% 100%, 65% 97%, 60% 100%, 55% 97%, 50% 100%, 45% 97%, 40% 100%, 35% 97%, 30% 100%, 25% 97%, 20% 100%, 15% 97%, 10% 100%, 5% 97%, 0% 100%); }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #4f46e5; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-900 overflow-x-hidden">
+
+    <div id="inputView" class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col">
+        <header class="bg-indigo-600 p-6 text-white text-center shadow-lg relative">
+            <h1 class="text-3xl font-extrabold tracking-tighter italic">BW MOTOR</h1>
+            <p class="text-[10px] opacity-80 tracking-[0.4em] uppercase font-black">Digital Receipt Pro</p>
+            <button onclick="toggleHistory()" class="absolute right-4 top-8 bg-white/20 p-2 rounded-lg text-xs font-bold">Riwayat</button>
+        </header>
+
+        <main class="p-6 space-y-5 flex-grow">
+            <div class="grid grid-cols-1 gap-4">
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Nama Pelanggan</label>
+                    <input type="text" id="custName" placeholder="Nama..." class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 outline-none focus:border-indigo-500 font-bold transition-all">
+                </div>
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Plat Nomor</label>
+                    <input type="text" id="plateNo" placeholder="B 1234 ABC" class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 outline-none focus:border-indigo-500 font-bold uppercase transition-all">
+                </div>
+            </div>
+
+            <div class="pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-black text-slate-800 tracking-tight uppercase text-sm">Pekerjaan / Part</h3>
+                    <button onclick="addItem()" class="text-[10px] font-black bg-indigo-600 text-white px-4 py-2 rounded-xl uppercase shadow-md">+ Tambah</button>
+                </div>
+                <div id="itemList" class="space-y-3"></div>
+            </div>
+        </main>
+
+        <footer class="p-6 bg-white border-t-2 border-slate-50 space-y-3">
+            <div class="flex justify-between items-center px-2 mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Bayar</span>
+                <span class="text-2xl font-black text-indigo-600" id="totalText">Rp 0</span>
+            </div>
+            <button onclick="generateReceipt()" class="w-full bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-xl active:scale-95 transition-all uppercase tracking-widest">
+                BUAT NOTA & SIMPAN
+            </button>
+        </footer>
+    </div>
+
+    <div id="receiptView" class="hidden fixed inset-0 bg-slate-950 z-50 overflow-y-auto p-4 flex flex-col items-center">
+        <div id="captureArea" class="w-full max-w-sm bg-white rounded-[2.5rem] overflow-hidden receipt-bg flex flex-col notch pb-14 mb-8">
+            <div class="bg-indigo-600 p-8 text-center text-white">
+                <h2 class="text-3xl font-black italic tracking-tighter">BW MOTOR</h2>
+                <p class="text-[9px] font-black tracking-[0.5em] uppercase opacity-70">Official Receipt</p>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="flex justify-between text-[11px] font-bold text-slate-400 uppercase">
+                    <span>Nama: <span id="resName" class="text-slate-800"></span></span>
+                    <span>Plat: <span id="resPlate" class="text-slate-800"></span></span>
+                </div>
+                <div class="border-t-2 border-dashed border-slate-100 pt-4" id="resItems"></div>
+                <div class="bg-slate-900 rounded-2xl p-4 text-white flex justify-between items-center">
+                    <span class="text-[10px] font-bold uppercase opacity-50">Total</span>
+                    <span class="text-xl font-black" id="resTotal"></span>
+                </div>
+                <p class="text-[10px] text-center text-slate-400 italic" id="resDate"></p>
+            </div>
+        </div>
+
+        <div class="w-full max-w-sm space-y-3">
+            <button id="btnPrint" onclick="printBluetooth()" class="w-full bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-xl flex items-center justify-center gap-2 uppercase text-sm">
+                <span>🖨️ CETAK KE PRINTER</span>
+            </button>
+            <button onclick="closeReceipt()" class="w-full bg-white/10 text-white font-bold py-4 rounded-2xl border border-white/10 uppercase text-[10px]">
+                Kembali
+            </button>
+        </div>
+    </div>
+
+    <div id="historyView" class="hidden fixed inset-0 bg-slate-100 z-[60] overflow-y-auto">
+        <header class="bg-white p-6 border-b flex justify-between items-center sticky top-0">
+            <h2 class="font-black uppercase tracking-tight">Riwayat Nota</h2>
+            <button onclick="toggleHistory()" class="text-indigo-600 font-bold">Tutup</button>
+        </header>
+        <div id="historyContent" class="p-4 space-y-3"></div>
+    </div>
+
+    <script>
+        let printCharacteristic = null;
+
+        // 1. OFFLINE SERVICE WORKER
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const script = `
+                const CACHE_NAME = 'bw-motor-pro-v1';
+                self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['/']))));
+                self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+                `;
+                const blob = new Blob([script], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob));
+            });
+        }
+
+        // 2. LOGIC ITEM & TOTAL
+        function addItem() {
+            const id = Date.now();
+            const div = document.createElement('div');
+            div.id = `item-${id}`;
+            div.className = "flex gap-2 items-center bg-slate-50 p-2 rounded-2xl border-2 border-transparent";
+            div.innerHTML = `
+                <input type="text" placeholder="Pekerjaan" class="flex-grow bg-transparent p-2 text-sm font-bold outline-none">
+                <input type="number" placeholder="Harga" class="w-24 bg-white p-2 rounded-xl text-sm font-black text-indigo-600 text-right item-price" oninput="updateTotal()">
+                <button onclick="document.getElementById('item-${id}').remove(); updateTotal();" class="text-red-400 px-2">&times;</button>
+            `;
+            document.getElementById('itemList').appendChild(div);
+        }
+
+        function updateTotal() {
+            let total = 0;
+            document.querySelectorAll('.item-price').forEach(i => total += (Number(i.value) || 0));
+            document.getElementById('totalText').innerText = "Rp " + total.toLocaleString('id-ID');
+        }
+
+        // 3. DATABASE LOKAL (RIWAYAT)
+        function saveToHistory(data) {
+            let history = JSON.parse(localStorage.getItem('bw_history') || '[]');
+            history.unshift(data);
+            localStorage.setItem('bw_history', JSON.stringify(history.slice(0, 50))); // Simpan 50 terakhir
+        }
+
+        function toggleHistory() {
+            const view = document.getElementById('historyView');
+            view.classList.toggle('hidden');
+            if(!view.classList.contains('hidden')) renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContent');
+            const history = JSON.parse(localStorage.getItem('bw_history') || '[]');
+            container.innerHTML = history.length ? '' : '<p class="text-center text-slate-400 py-10">Belum ada riwayat nota.</p>';
+            history.forEach(h => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-200";
+                card.innerHTML = `
+                    <div class="flex justify-between mb-2"><span class="font-black text-indigo-600">${h.plate}</span><span class="text-[10px] text-slate-400">${h.date}</span></div>
+                    <div class="text-xs font-bold text-slate-600">${h.name} - <span class="text-indigo-600">${h.total}</span></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 4. GENERATE & CETAK
+        function generateReceipt() {
+            const data = {
+                name: document.getElementById('custName').value || 'Pelanggan',
+                plate: (document.getElementById('plateNo').value || '-').toUpperCase(),
+                total: document.getElementById('totalText').innerText,
+                date: new Date().toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}),
+                items: []
+            };
+
+            document.getElementById('itemList').querySelectorAll('div').forEach(div => {
+                const inputs = div.querySelectorAll('input');
+                if(inputs[0].value) data.items.push({ task: inputs[0].value, price: Number(inputs[1].value) });
+            });
+
+            if(data.items.length === 0) return alert('Isi minimal 1 pekerjaan!');
+
+            // Tampilkan di Preview
+            document.getElementById('resName').innerText = data.name;
+            document.getElementById('resPlate').innerText = data.plate;
+            document.getElementById('resTotal').innerText = data.total;
+            document.getElementById('resDate').innerText = data.date + " WIB";
+            
+            const resItems = document.getElementById('resItems');
+            resItems.innerHTML = '';
+            data.items.forEach(item => {
+                resItems.innerHTML += `<div class="flex justify-between text-xs py-1"><span>${item.task}</span><span class="font-bold">Rp ${item.price.toLocaleString('id-ID')}</span></div>`;
+            });
+
+            saveToHistory(data);
+            document.getElementById('inputView').classList.add('hidden');
+            document.getElementById('receiptView').classList.remove('hidden');
+        }
+
+        function closeReceipt() {
+            document.getElementById('receiptView').classList.add('hidden');
+            document.getElementById('inputView').classList.remove('hidden');
+        }
+
+        // 5. BLUETOOTH CORE
+        async function printBluetooth() {
+            const btn = document.getElementById('btnPrint');
+            try {
+                if (!printCharacteristic) {
+                    btn.innerText = "⏳ MENCARI PRINTER...";
+                    const device = await navigator.bluetooth.requestDevice({
+                        filters: [{ namePrefix: 'VSC' }, { namePrefix: 'MP' }, { namePrefix: 'Bluetooth' }],
+                        optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
+                    });
+                    const server = await device.gatt.connect();
+                    const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+                    printCharacteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+                }
+
+                btn.innerText = "🚀 MENGIRIM DATA...";
+                const enc = new TextEncoder();
+                const name = document.getElementById('resName').innerText;
+                const plate = document.getElementById('resPlate').innerText;
+                const total = document.getElementById('resTotal').innerText;
+                
+                let cmds = [
+                    '\x1B\x40\x1B\x61\x01\x1B\x45\x01BW MOTOR\n\x1B\x45\x00Official Receipt\n',
+                    '--------------------------------\n',
+                    `Plat : ${plate}\nNama : ${name}\n`,
+                    '--------------------------------\n'
+                ];
+
+                document.getElementById('resItems').querySelectorAll('div').forEach(div => {
+                    let task = div.children[0].innerText.substring(0, 18);
+                    let price = div.children[1].innerText;
+                    let space = 32 - (task.length + price.length);
+                    cmds.push(task + " ".repeat(Math.max(1, space)) + price + "\n");
+                });
+
+                cmds.push('--------------------------------\n');
+                cmds.push(`\x1B\x45\x01TOTAL: ${total}\x1B\x45\x00\n\n`);
+                cmds.push('\x1B\x61\x01Terima Kasih!\n"Hasil Jujur, Mesin Mujur"\n\n\n\n');
+
+                for (let c of cmds) await printCharacteristic.writeValue(enc.encode(c));
+                
+                btn.innerText = "✅ BERHASIL DICETAK";
+                setTimeout(() => btn.innerText = "🖨️ CETAK KE PRINTER", 2000);
+            } catch (e) {
+                alert("Error: " + e);
+                btn.innerText = "🖨️ CETAK KE PRINTER";
+                printCharacteristic = null;
+            }
+        }
+
+        // PWA Manifest generator
+        const manifest = {
+            "name": "BW MOTOR Nota Pro",
+            "short_name": "BW MOTOR",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#4f46e5",
+            "icons": [{ "src": "https://cdn-icons-png.flaticon.com/512/809/809998.png", "sizes": "512x512", "type": "image/png" }]
+        };
+        document.getElementById('manifest-placeholder').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: 'application/json'})));
+        
+        addItem();
+    </script>
+</body>
+</html>
